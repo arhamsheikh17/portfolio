@@ -8,7 +8,7 @@ import { ensurePortfolioSeeded } from "@/lib/seed";
 type RouteProps = { params: Promise<{ entity: string }> };
 const valueSchema = z.union([z.string().max(12000), z.number().finite(), z.boolean(), z.null()]);
 const recordIdSchema = z.string().min(1).max(120);
-const payloadSchema = z.object({ id: recordIdSchema.optional(), values: z.record(valueSchema) });
+const payloadSchema = z.object({ id: recordIdSchema.optional(), values: z.record(z.string(), valueSchema) });
 
 async function context(request: Request, params: RouteProps["params"]) {
   if (!(await isAdminRequest(request))) return { error: Response.json({ error: "Owner access required." }, { status: 403 }) };
@@ -23,7 +23,7 @@ function normalizeValues(fields: readonly string[], values: Record<string, unkno
   for (const field of fields) {
     if (!(field in values)) continue;
     const value = values[field];
-    if (field.startsWith("is_")) result[field] = value ? 1 : 0;
+    if (field.startsWith("is_")) result[field] = value === true || value === 1 || value === "1" || value === "true" ? 1 : 0;
     else if (field === "display_order") result[field] = Number(value) || 0;
     else if (["tech_stack", "impact", "technologies", "skills", "highlights"].includes(field)) {
       const items = String(value ?? "").split(",").map((item) => item.trim()).filter(Boolean);

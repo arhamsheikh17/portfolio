@@ -24,7 +24,7 @@ export default async function Home() {
     const category = item.category || "Other";
     (groups[category] ||= []).push(item.name || "");
     return groups;
-  }, {});
+  }, Object.create(null));
 
   return (
     <main className="portfolio-site" id="top">
